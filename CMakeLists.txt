@@ -9,6 +9,8 @@ project(
   VERSION ${HYPRUTILS_VERSION}
   DESCRIPTION "Small C++ library for utilities used across the Hypr* ecosystem")
 
+option(BUILD_SHARED_LIBS "Build shared libraries" ON)
+
 include(CTest)
 include(GNUInstallDirs)
 
@@ -60,7 +62,7 @@ endif()
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(deps REQUIRED IMPORTED_TARGET pixman-1)
 
-add_library(hyprutils SHARED ${SRCFILES})
+add_library(hyprutils ${SRCFILES})
 target_include_directories(
   hyprutils
   PUBLIC "./include"
