@@ -22,6 +22,10 @@ namespace Hyprutils::CLI {
         Value         val;
     };
 
+    struct SPositionalArgs {
+        std::string name, desc;
+    };
+
     class CArgumentParserImpl {
       public:
         CArgumentParserImpl(const std::span<const char*>& args);
@@ -31,9 +35,14 @@ namespace Hyprutils::CLI {
         std::expected<void, std::string>    parse();
         std::vector<SArgumentKey>::iterator getValue(const std::string_view& sv);
         std::expected<void, std::string>    registerOption(const std::string_view& name, const std::string_view& abbrev, const std::string_view& description, eArgumentType type);
+        std::expected<void, std::string>    registerPositionalArgs(const std::string_view& name, const std::string_view& description);
 
         std::vector<SArgumentKey>           m_values;
 
-        std::vector<std::string_view>       m_argv;
+        // not allowed if not set
+        std::optional<SPositionalArgs> m_positional;
+        std::vector<std::string_view>  m_positionalValues;
+
+        std::vector<std::string_view>  m_argv;
     };
 }

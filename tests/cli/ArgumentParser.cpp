@@ -103,3 +103,48 @@ TEST(CLI, ArgumentParser) {
     EXPECT_TRUE(parser6.registerStringOption("bb", "b", "Sets a valueeeeeee"));
     EXPECT_TRUE(!parser6.registerStringOption("cc", "b", "Sets a valueeeeeee 2"));
 }
+
+constexpr const char* DESC_POSITIONAL_TEST = R"#(┏ My description
+┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┣ --hello -h   | Says hello              ┃
+┣ <files>      | What to open            ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+)#";
+
+TEST(CLI, PositionalArgsAreRejectedByDefault) {
+    std::vector<const char*> argv = {"app", "file.png"};
+
+    CArgumentParser          parser(argv);
+
+    EXPECT_FALSE(parser.parse().has_value());
+}
+
+TEST(CLI, PositionalArgs) {
+    std::vector<const char*> argv = {"app", "a.png", "--value", "hi", "-b", "b.png"};
+
+    CArgumentParser          parser(argv);
+
+    EXPECT_TRUE(parser.registerStringOption("value", "v", "Sets a value"));
+    EXPECT_TRUE(parser.registerBoolOption("bool", "b", "Sets a bool"));
+    EXPECT_TRUE(parser.registerPositionalArgs("files", "What to open"));
+    EXPECT_FALSE(parser.registerPositionalArgs("files", "What to open"));
+
+    EXPECT_TRUE(parser.parse().has_value());
+
+    // the value of --value isn't one
+    EXPECT_EQ(parser.getString("value").value_or(""), "hi");
+    EXPECT_EQ(parser.getBool("bool").value_or(false), true);
+    EXPECT_TRUE(std::ranges::equal(parser.getPositionalArgs(), std::vector<std::string_view>{"a.png", "b.png"}));
+}
+
+TEST(CLI, PositionalArgsDescription) {
+    std::vector<const char*> argv = {"app"};
+
+    CArgumentParser          parser(argv);
+
+    EXPECT_TRUE(parser.registerBoolOption("hello", "h", "Says hello"));
+    EXPECT_TRUE(parser.registerPositionalArgs("files", "What to open"));
+    EXPECT_FALSE(parser.registerPositionalArgs("", "What to open"));
+
+    EXPECT_EQ(parser.getDescription("My description", 40), DESC_POSITIONAL_TEST);
+}
