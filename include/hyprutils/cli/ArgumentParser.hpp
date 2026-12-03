@@ -20,7 +20,7 @@ namespace Hyprutils::CLI {
         std::expected<void, std::string> registerFloatOption(const std::string_view& name, const std::string_view& abbrev, const std::string_view& description);
         std::expected<void, std::string> registerStringOption(const std::string_view& name, const std::string_view& abbrev, const std::string_view& description);
 
-        // allows arguments that aren't options, e.g. paths. Without this, they fail parsing. The name is for the description
+        // allows arguments that aren't options, e.g. paths, and everything after "--". Without this, they fail parsing. The name is for the description
         std::expected<void, std::string> registerPositionalArgs(const std::string_view& name, const std::string_view& description);
 
         std::optional<bool>              getBool(const std::string_view& name);
