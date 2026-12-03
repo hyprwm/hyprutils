@@ -32,6 +32,10 @@ std::expected<void, std::string> CArgumentParser::registerStringOption(const std
     return m_impl->registerOption(name, abbrev, description, ARG_TYPE_STR);
 }
 
+std::expected<void, std::string> CArgumentParser::registerPositionalArgs(const std::string_view& name, const std::string_view& description) {
+    return m_impl->registerPositionalArgs(name, description);
+}
+
 std::optional<bool> CArgumentParser::getBool(const std::string_view& name) {
     auto ref = m_impl->getValue(name);
 
@@ -80,6 +84,10 @@ std::optional<std::string_view> CArgumentParser::getString(const std::string_vie
     return std::nullopt;
 }
 
+std::span<const std::string_view> CArgumentParser::getPositionalArgs() {
+    return m_impl->m_positionalValues;
+}
+
 std::string CArgumentParser::getDescription(const std::string_view& header, std::optional<size_t> maxWidth) {
     return m_impl->getDescription(header, maxWidth);
 }
@@ -121,11 +129,31 @@ std::expected<void, std::string> CArgumentParserImpl::registerOption(const std::
     return {};
 }
 
+std::expected<void, std::string> CArgumentParserImpl::registerPositionalArgs(const std::string_view& name, const std::string_view& description) {
+    if (name.empty())
+        return std::unexpected("Name cannot be empty");
+
+    if (m_positional)
+        return std::unexpected("Positional args were already registered");
+
+    m_positional = SPositionalArgs{
+        .name = std::string{name},
+        .desc = std::string{description},
+    };
+
+    return {};
+}
+
 std::expected<void, std::string> CArgumentParserImpl::parse() {
     // walk the args
     for (size_t i = 1; i < m_argv.size(); ++i) {
         auto        val = m_values.end();
         const auto& arg = m_argv.at(i);
+
+        if (m_positional && !arg.starts_with('-')) {
+            m_positionalValues.emplace_back(arg);
+            continue;
+        }
 
         if (arg.starts_with("--"))
             val = getValue(std::string_view{arg}.substr(2));
@@ -245,21 +273,25 @@ std::string CArgumentParserImpl::getDescription(const std::string_view& header, 
         maxArgWidth   = std::max(maxArgWidth, v.full.size() + 3);
     }
 
-    // write the table
-    for (const auto& v : m_values) {
+    // "<name>" is as wide as "--name"
+    if (m_positional)
+        maxArgWidth = std::max(maxArgWidth, m_positional->name.size() + 3);
+
+    // arg is e.g. "--name". type is only shown with abbrev
+    auto writeRow = [&](const std::string& arg, const std::string& abbrev, const std::string_view& type, const std::string_view& desc) {
         size_t lenUsed = 0;
-        rolling += "┣ --" + v.full;
-        lenUsed += 3 + v.full.size();
+        rolling += "┣ " + arg;
+        lenUsed += 1 + arg.size();
         rolling += pad(maxArgWidth - lenUsed);
         lenUsed = maxArgWidth;
 
-        if (!v.abbrev.empty()) {
-            rolling += " -" + v.abbrev;
-            lenUsed += 2 + v.abbrev.size();
+        if (!abbrev.empty()) {
+            rolling += " -" + abbrev;
+            lenUsed += 2 + abbrev.size();
 
             rolling += " ";
-            rolling += TYPE_STRS[v.argType];
-            lenUsed += std::string_view{TYPE_STRS[v.argType]}.length() + 1;
+            rolling += type;
+            lenUsed += type.length() + 1;
             rolling += pad(maxArgWidth + maxShortWidth - lenUsed);
         } else
             rolling += pad(maxShortWidth);
@@ -268,7 +300,7 @@ std::string CArgumentParserImpl::getDescription(const std::string_view& header, 
         rolling += " | ";
         lenUsed += 3;
 
-        const auto ROWS = wrap(v.desc, MAX_COLS - lenUsed);
+        const auto ROWS = wrap(desc, MAX_COLS - lenUsed);
 
         const auto LEN_START_DESC = lenUsed;
 
@@ -286,7 +318,15 @@ std::string CArgumentParserImpl::getDescription(const std::string_view& header, 
             rolling += pad(MAX_COLS - lenUsed);
             rolling += "┃\n";
         }
+    };
+
+    // write the table
+    for (const auto& v : m_values) {
+        writeRow("--" + v.full, v.abbrev, TYPE_STRS[v.argType], v.desc);
     }
+
+    if (m_positional)
+        writeRow("<" + m_positional->name + ">", "", "", m_positional->desc);
 
     rolling += "┗";
     for (size_t i = 0; i < MAX_COLS; ++i) {
