@@ -148,3 +148,21 @@ TEST(CLI, PositionalArgsDescription) {
 
     EXPECT_EQ(parser.getDescription("My description", 40), DESC_POSITIONAL_TEST);
 }
+
+TEST(CLI, PositionalArgsAfterDashes) {
+    std::vector<const char*> argv = {"app", "-b", "--", "-b", "--", "a.png"};
+
+    CArgumentParser          parser(argv);
+
+    EXPECT_TRUE(parser.registerBoolOption("bool", "b", "Sets a bool"));
+    EXPECT_TRUE(parser.registerPositionalArgs("files", "What to open"));
+
+    EXPECT_TRUE(parser.parse().has_value());
+    EXPECT_TRUE(std::ranges::equal(parser.getPositionalArgs(), std::vector<std::string_view>{"-b", "--", "a.png"}));
+
+    CArgumentParser parser2(argv);
+
+    EXPECT_TRUE(parser2.registerBoolOption("bool", "b", "Sets a bool"));
+
+    EXPECT_FALSE(parser2.parse().has_value());
+}

@@ -155,6 +155,12 @@ std::expected<void, std::string> CArgumentParserImpl::parse() {
             continue;
         }
 
+        // the rest are positional, even if they look like options
+        if (m_positional && arg == "--") {
+            m_positionalValues.insert(m_positionalValues.end(), m_argv.begin() + i + 1, m_argv.end());
+            break;
+        }
+
         if (arg.starts_with("--"))
             val = getValue(std::string_view{arg}.substr(2));
         else if (arg.starts_with('-'))
