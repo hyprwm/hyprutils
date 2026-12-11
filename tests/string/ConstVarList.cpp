@@ -12,4 +12,9 @@ TEST(String, constvarlist) {
     CConstVarList listConst2("0 set", 2, ' ');
     EXPECT_EQ(listConst2[0], "0");
     EXPECT_EQ(listConst2[1], "set");
+
+    CConstVarList listConst3("a,b,c", 2, ',');
+    EXPECT_EQ(listConst3.size(), 2);
+    EXPECT_EQ(listConst3[0], "a");
+    EXPECT_EQ(listConst3[1], "b,c");
 }
