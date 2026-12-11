@@ -12,6 +12,9 @@ std::expected<std::string, std::string> File::readFileAsString(const std::string
     if (!std::filesystem::exists(path, ec) || ec)
         return std::unexpected("File not found");
 
+    if (std::filesystem::is_directory(path, ec))
+        return std::unexpected("Path is a directory");
+
     std::ifstream file(std::string{path});
     if (!file.good())
         return std::unexpected("Failed to open file");
