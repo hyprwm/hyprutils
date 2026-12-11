@@ -9,6 +9,10 @@ namespace Hyprutils::Utils {
         CScopeGuard(const std::function<void()>& fn_);
         ~CScopeGuard();
 
+        // a copy would run fn twice
+        CScopeGuard(const CScopeGuard&)            = delete;
+        CScopeGuard& operator=(const CScopeGuard&) = delete;
+
       private:
         std::function<void()> fn;
     };
