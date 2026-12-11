@@ -45,3 +45,17 @@ TEST(String, string) {
     EXPECT_EQ(truthy("on"), true);
     EXPECT_EQ(truthy("onn"), true);
 }
+
+TEST(String, replaceInString) {
+    std::string str = "aaa";
+    replaceInString(str, "a", "b");
+    EXPECT_EQ(str, "bbb");
+
+    str = "a.b";
+    replaceInString(str, ".", "..");
+    EXPECT_EQ(str, "a..b");
+
+    str = "abc";
+    replaceInString(str, "", "x");
+    EXPECT_EQ(str, "abc");
+}
