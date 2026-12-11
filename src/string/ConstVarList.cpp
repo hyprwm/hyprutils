@@ -17,6 +17,8 @@ CConstVarList::CConstVarList(const std::string& in, const size_t lastArgNo, cons
         if (removeEmpty && s.empty())
             continue;
         if (++idx == lastArgNo) {
+            // restore the delimiters we've nuked in the remainder
+            std::copy(in.begin() + pos, in.end(), m_str.begin() + pos);
             m_args.emplace_back(trim(std::string_view{m_str}.substr(pos)));
             break;
         }
