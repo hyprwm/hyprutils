@@ -17,3 +17,13 @@ TEST(Math, vector2d) {
     EXPECT_EQ(original.transform(HYPRUTILS_TRANSFORM_FLIPPED_180, monitorSize), Vector2D(30, 200 - 40));
     EXPECT_EQ(original.transform(HYPRUTILS_TRANSFORM_FLIPPED_270, monitorSize), Vector2D(100 - 40, 200 - 30));
 }
+
+TEST(Math, vector2dNormalize) {
+    Vector2D vec(-4, 2);
+    EXPECT_EQ(vec.normalize(), 4);
+    EXPECT_EQ(vec, Vector2D(-1.0, 0.5));
+
+    Vector2D zero;
+    EXPECT_EQ(zero.normalize(), 0);
+    EXPECT_EQ(zero, Vector2D(0, 0));
+}
