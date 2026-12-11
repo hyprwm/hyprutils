@@ -22,19 +22,19 @@ namespace Hyprutils::Math {
         CEdges(eEdges edges) : m_edges(edges) {}
         CEdges(uint8_t edges) : m_edges(Memory::sc<eEdges>(edges)) {}
 
-        bool operator==(const CEdges& other) {
+        bool operator==(const CEdges& other) const {
             return m_edges == other.m_edges;
         }
 
-        CEdges operator|(const CEdges& other) {
+        CEdges operator|(const CEdges& other) const {
             return m_edges | other.m_edges;
         }
 
-        CEdges operator&(const CEdges& other) {
+        CEdges operator&(const CEdges& other) const {
             return m_edges & other.m_edges;
         }
 
-        CEdges operator^(const CEdges& other) {
+        CEdges operator^(const CEdges& other) const {
             return m_edges ^ other.m_edges;
         }
 
@@ -53,28 +53,28 @@ namespace Hyprutils::Math {
         /**
             * @return if the edge set contains the top edge.
             */
-        bool top() {
+        bool top() const {
             return m_edges & TOP;
         }
 
         /**
             * @return if the edge set contains the left edge.
             */
-        bool left() {
+        bool left() const {
             return m_edges & LEFT;
         }
 
         /**
             * @return if the edge set contains the bottom edge.
             */
-        bool bottom() {
+        bool bottom() const {
             return m_edges & BOTTOM;
         }
 
         /**
             * @return if the edge set contains the right edge.
             */
-        bool right() {
+        bool right() const {
             return m_edges & RIGHT;
         }
 
