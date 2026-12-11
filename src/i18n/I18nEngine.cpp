@@ -114,13 +114,13 @@ std::string CI18nEngine::localizeEntry(const std::string& locale, uint64_t key, 
     for (const auto& [k, v] : map) {
         size_t start = rawStr.find(k, 0);
         while (start != std::string::npos) {
-            if (start == 0 || start + k.size() >= rawStr.size())
-                break;
-
             // always move the pointer
             CScopeGuard x([&start, &rawStr, &k] { start = rawStr.find(k, start + 1); });
 
-            if (rawStr[start - 1] != '{' || rawStr[start + k.size()] != '}')
+            if (start + k.size() >= rawStr.size())
+                break;
+
+            if (start == 0 || rawStr[start - 1] != '{' || rawStr[start + k.size()] != '}')
                 continue;
 
             // add range

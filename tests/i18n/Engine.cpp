@@ -72,6 +72,9 @@ TEST(I18n, Engine) {
     engine.registerEntry("ts", TXT_KEY_HELLO, "{count");
     EXPECT_EQ(engine.localizeEntry("ts", TXT_KEY_HELLO, {{"count", "1"}}), "{count");
 
+    engine.registerEntry("ts", TXT_KEY_HELLO, "count: {count}");
+    EXPECT_EQ(engine.localizeEntry("ts", TXT_KEY_HELLO, {{"count", "1"}}), "count: 1");
+
     EXPECT_EQ(engine.localizeEntry("ts", 42069 /* invalid key */, {{"count", "1"}}), "");
 
     EXPECT_EQ(engine.localizeEntry("ts_TST", TXT_KEY_FALLBACK, {{"var1", "hi"}, {"var2", "!"}}), "Hello hi world !");
