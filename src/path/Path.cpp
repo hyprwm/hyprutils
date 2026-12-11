@@ -38,7 +38,7 @@ namespace Hyprutils::Path {
         if (!xdgConfigDirs)
             return std::nullopt;
 
-        static const auto xdgConfigDirsList = String::CVarList(xdgConfigDirs, 0, ':');
+        static const auto xdgConfigDirsList = String::CVarList(xdgConfigDirs, 0, ':', true);
 
         return xdgConfigDirsList;
     }
