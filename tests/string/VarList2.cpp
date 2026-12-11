@@ -65,3 +65,36 @@ TEST(String, varlist2) {
     EXPECT_EQ(varList2L.join(" ", 0, 1000), "Hello world");
     EXPECT_EQ(varList2L.join(" ", 0, 1), "Hello");
 }
+
+TEST(String, varlist2LastArgNo) {
+    CVarList2 list("a,b,c,d", 2, ',');
+    EXPECT_EQ(list.size(), 2);
+    EXPECT_EQ(list[0], "a");
+    EXPECT_EQ(list[1], "b,c,d");
+
+    CVarList2 listEmpty("a,,b,c", 2, ',', true);
+    EXPECT_EQ(listEmpty.size(), 2);
+    EXPECT_EQ(listEmpty[0], "a");
+    EXPECT_EQ(listEmpty[1], "b,c");
+
+    CVarList2 listSpace("exec  foo bar", 2, 's', true);
+    EXPECT_EQ(listSpace.size(), 2);
+    EXPECT_EQ(listSpace[0], "exec");
+    EXPECT_EQ(listSpace[1], "foo bar");
+
+    // escapes before the limit are honored
+    CVarList2 listEscape("a\\,b,c,d", 2, ',');
+    EXPECT_EQ(listEscape.size(), 2);
+    EXPECT_EQ(listEscape[0], "a,b");
+    EXPECT_EQ(listEscape[1], "c,d");
+
+    // the remainder is verbatim
+    CVarList2 listRemainder("a,b\\,c", 2, ',');
+    EXPECT_EQ(listRemainder.size(), 2);
+    EXPECT_EQ(listRemainder[0], "a");
+    EXPECT_EQ(listRemainder[1], "b\\,c");
+
+    CVarList2 listOne(" a, b ", 1, ',');
+    EXPECT_EQ(listOne.size(), 1);
+    EXPECT_EQ(listOne[0], "a, b");
+}
