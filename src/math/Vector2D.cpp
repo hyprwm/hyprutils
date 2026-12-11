@@ -10,6 +10,9 @@ double Hyprutils::Math::Vector2D::normalize() {
     // get max abs
     const auto max = std::abs(x) > std::abs(y) ? std::abs(x) : std::abs(y);
 
+    if (max == 0)
+        return 0;
+
     x /= max;
     y /= max;
 
