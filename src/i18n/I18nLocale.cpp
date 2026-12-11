@@ -21,6 +21,10 @@ std::string Hyprutils::I18n::extractLocale(std::string locale) {
     else if (size_t pos = locale.find('='); pos != std::string::npos)
         locale = locale.substr(pos + 1);
 
+    // mixed locales are e.g. LC_CTYPE=en_US.UTF-8;LC_MESSAGES=pl_PL;...
+    if (size_t pos = locale.find(';'); pos != std::string::npos)
+        locale = locale.substr(0, pos);
+
     if (size_t pos = locale.find('.'); pos != std::string::npos)
         locale = locale.substr(0, pos);
 
