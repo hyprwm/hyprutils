@@ -31,6 +31,9 @@ TEST(UTF8, substr) {
     EXPECT_EQ(UTF8::substr("死", 1), "");
     EXPECT_EQ(UTF8::substr("死", 0, 0), "");
     EXPECT_EQ(UTF8::substr("Hello", 0, 3), "Hel");
+    EXPECT_EQ(UTF8::substr("Hello", 0), "Hello");
+    EXPECT_EQ(UTF8::substr("A世界", 0), "A世界");
+    EXPECT_EQ(UTF8::substr("A世界", 1), "世界");
     EXPECT_EQ(UTF8::substr("世界", 1, 1), "界");
     EXPECT_EQ(UTF8::substr("世界is酷薄", 1), "界is酷薄");
     EXPECT_EQ(UTF8::substr("ハイパーランド", 1, 2), "イパ");
