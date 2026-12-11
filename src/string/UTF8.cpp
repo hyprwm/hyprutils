@@ -109,7 +109,7 @@ std::string UTF8::substr(const std::string& s, size_t start, size_t length) {
         }
     }
 
-    if (len == 0 || !started)
+    if (!started)
         return "";
 
     if (byteEnd == std::string::npos)
