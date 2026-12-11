@@ -14,8 +14,11 @@ CConstVarList::CConstVarList(const std::string& in, const size_t lastArgNo, cons
     std::ranges::replace_if(m_str, [&](const char& c) { return delim == 's' ? std::isspace(c) : c == delim; }, 0);
 
     for (const auto& s : m_str | std::views::split(0)) {
-        if (removeEmpty && s.empty())
+        if (removeEmpty && s.empty()) {
+            pos++;
             continue;
+        }
+
         if (++idx == lastArgNo) {
             // restore the delimiters we've nuked in the remainder
             std::copy(in.begin() + pos, in.end(), m_str.begin() + pos);

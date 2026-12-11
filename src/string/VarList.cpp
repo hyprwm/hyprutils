@@ -15,8 +15,11 @@ Hyprutils::String::CVarList::CVarList(const std::string& in, const size_t lastAr
     std::ranges::replace_if(args, [&](const char& c) { return delim == 's' ? std::isspace(c) : c == delim; }, 0);
 
     for (const auto& s : args | std::views::split(0)) {
-        if (removeEmpty && s.empty())
+        if (removeEmpty && s.empty()) {
+            pos++;
             continue;
+        }
+
         if (++idx == lastArgNo) {
             m_vArgs.emplace_back(trim(in.substr(pos)));
             break;
