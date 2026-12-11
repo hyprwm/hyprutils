@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <hyprutils/string/String.hpp>
 #include <hyprutils/string/ConstVarList.hpp>
+#include <hyprutils/memory/Casts.hpp>
 
 using namespace Hyprutils::String;
 
@@ -11,7 +12,7 @@ CConstVarList::CConstVarList(const std::string& in, const size_t lastArgNo, cons
 
     size_t idx = 0;
     size_t pos = 0;
-    std::ranges::replace_if(m_str, [&](const char& c) { return delim == 's' ? std::isspace(c) : c == delim; }, 0);
+    std::ranges::replace_if(m_str, [&](const char& c) { return delim == 's' ? std::isspace(Memory::sc<unsigned char>(c)) : c == delim; }, 0);
 
     for (const auto& s : m_str | std::views::split(0)) {
         if (removeEmpty && s.empty()) {

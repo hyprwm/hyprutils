@@ -4,6 +4,7 @@
 #include <format>
 #include <locale>
 #include <hyprutils/utils/ScopeGuard.hpp>
+#include <hyprutils/memory/Casts.hpp>
 
 using namespace Hyprutils::I18n;
 using namespace Hyprutils;
@@ -50,7 +51,7 @@ std::string CI18nEngine::localizeEntry(const std::string& locale, uint64_t key, 
             // try to fall back to lang_LANG
             auto stem      = locale.substr(0, locale.find('_'));
             auto stemUpper = stem;
-            std::ranges::transform(stemUpper, stemUpper.begin(), ::toupper);
+            std::ranges::transform(stemUpper, stemUpper.begin(), [](const char c) { return Memory::sc<char>(std::toupper(Memory::sc<unsigned char>(c))); });
             auto newLocale = std::format("{}_{}", stem, stemUpper);
             if (m_impl->entries.contains(newLocale) && m_impl->entries[newLocale].size() > key)
                 entry = &m_impl->entries[newLocale][key];

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <hyprutils/string/String.hpp>
+#include <hyprutils/memory/Casts.hpp>
 
 using namespace Hyprutils::String;
 
@@ -8,12 +9,12 @@ std::string Hyprutils::String::trim(const std::string& in) {
         return in;
 
     size_t countBefore = 0;
-    while (countBefore < in.length() && std::isspace(in.at(countBefore))) {
+    while (countBefore < in.length() && std::isspace(Memory::sc<unsigned char>(in.at(countBefore)))) {
         countBefore++;
     }
 
     size_t countAfter = 0;
-    while (countAfter < in.length() - countBefore && std::isspace(in.at(in.length() - countAfter - 1))) {
+    while (countAfter < in.length() - countBefore && std::isspace(Memory::sc<unsigned char>(in.at(in.length() - countAfter - 1)))) {
         countAfter++;
     }
 
@@ -27,12 +28,12 @@ std::string_view Hyprutils::String::trim(const std::string_view& sv) {
         return sv;
 
     size_t countBefore = 0;
-    while (countBefore < sv.length() && std::isspace(sv.at(countBefore))) {
+    while (countBefore < sv.length() && std::isspace(Memory::sc<unsigned char>(sv.at(countBefore)))) {
         countBefore++;
     }
 
     size_t countAfter = 0;
-    while (countAfter < sv.length() - countBefore && std::isspace(sv.at(sv.length() - countAfter - 1))) {
+    while (countAfter < sv.length() - countBefore && std::isspace(Memory::sc<unsigned char>(sv.at(sv.length() - countAfter - 1)))) {
         countAfter++;
     }
 
@@ -61,7 +62,7 @@ bool Hyprutils::String::isNumber2(const std::string_view& str, bool allowfloat) 
             continue;
         }
 
-        if (!isdigit(c)) {
+        if (!std::isdigit(Memory::sc<unsigned char>(c))) {
             if (!allowfloat)
                 return false;
 
@@ -80,7 +81,7 @@ bool Hyprutils::String::isNumber2(const std::string_view& str, bool allowfloat) 
         }
     }
 
-    return isdigit(str.back()) != 0;
+    return std::isdigit(Memory::sc<unsigned char>(str.back())) != 0;
 }
 
 void Hyprutils::String::replaceInString(std::string& string, const std::string& what, const std::string& to) {
@@ -102,7 +103,7 @@ bool Hyprutils::String::truthy(const std::string_view& in) {
         return false;
 
     std::string lower = std::string{in};
-    std::ranges::transform(lower, lower.begin(), ::tolower);
+    std::ranges::transform(lower, lower.begin(), [](const char c) { return Memory::sc<char>(std::tolower(Memory::sc<unsigned char>(c))); });
 
     return lower.starts_with("true") || lower.starts_with("yes") || lower.starts_with("on");
 }

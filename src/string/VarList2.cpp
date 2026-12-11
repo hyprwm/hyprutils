@@ -2,6 +2,7 @@
 
 #include <hyprutils/string/VarList2.hpp>
 #include <hyprutils/string/String.hpp>
+#include <hyprutils/memory/Casts.hpp>
 
 using namespace Hyprutils::String;
 
@@ -22,7 +23,7 @@ void CVarList2::construct(std::string_view in, const size_t lastArgNo, const cha
     if (m_inString.empty())
         return;
 
-    auto                isDelimiter = [&delim](const char& c) { return delim == 's' ? std::isspace(c) : delim == c; };
+    auto                isDelimiter = [&delim](const char& c) { return delim == 's' ? std::isspace(Memory::sc<unsigned char>(c)) : delim == c; };
 
     size_t              argBegin = 0;
     std::vector<size_t> escapedIndices; // local to the current arg
