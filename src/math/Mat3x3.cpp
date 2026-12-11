@@ -30,7 +30,7 @@ Mat3x3::Mat3x3(std::array<float, 9> mat) : matrix(mat) {
 
 Mat3x3::Mat3x3(std::vector<float> mat) {
     for (size_t i = 0; i < 9; ++i) {
-        matrix.at(i) = mat.size() < i ? mat.at(i) : 0.F;
+        matrix.at(i) = i < mat.size() ? mat.at(i) : 0.F;
     }
 }
 
