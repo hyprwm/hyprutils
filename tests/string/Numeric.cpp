@@ -140,4 +140,9 @@ TEST(Numeric, hexErrors) {
     auto r4 = strToNumber<double>("0xFF");
     ASSERT_FALSE(r4.has_value());
     EXPECT_EQ(r4.error(), NUMERIC_PARSE_GARBAGE);
+
+    // no sign after the hex prefix
+    auto r5 = strToNumber<int>("0x-ff");
+    ASSERT_FALSE(r5.has_value());
+    EXPECT_EQ(r5.error(), NUMERIC_PARSE_BAD);
 }

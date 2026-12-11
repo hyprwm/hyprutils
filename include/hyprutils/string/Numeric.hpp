@@ -32,7 +32,12 @@ namespace Hyprutils::String {
             if (sv.size() >= 2 && sv[0] == '0' && (sv[1] == 'x' || sv[1] == 'X')) {
                 if (sv.size() == 2)
                     return std::unexpected(NUMERIC_PARSE_BAD);
-                const auto hex       = sv.substr(2);
+                const auto hex = sv.substr(2);
+
+                // from_chars accepts a minus sign for signed types in any base
+                if (hex.starts_with('-'))
+                    return std::unexpected(NUMERIC_PARSE_BAD);
+
                 const auto [ptr, ec] = std::from_chars(hex.data(), hex.data() + hex.size(), value, 16);
 
                 if (ec == std::errc::invalid_argument)
