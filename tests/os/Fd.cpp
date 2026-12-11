@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 #include <sys/mman.h>
+#include <unistd.h>
 
 using namespace Hyprutils::OS;
 
@@ -42,4 +43,22 @@ TEST(OS, fd) {
     EXPECT_EQ(fd3.isReadable(), false);
 
     shm_unlink(name.c_str());
+}
+
+TEST(OS, fdIsClosed) {
+    int pipes[2];
+    ASSERT_EQ(pipe(pipes), 0);
+
+    CFileDescriptor readEnd{pipes[0]};
+    CFileDescriptor writeEnd{pipes[1]};
+    EXPECT_FALSE(readEnd.isClosed());
+
+    // hangup: no writers left
+    writeEnd.reset();
+    EXPECT_TRUE(readEnd.isClosed());
+
+    // invalid: the fd itself is closed
+    const int RAW = readEnd.get();
+    readEnd.reset();
+    EXPECT_TRUE(CFileDescriptor::isClosed(RAW));
 }

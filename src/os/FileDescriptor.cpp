@@ -76,7 +76,7 @@ bool CFileDescriptor::isClosed(int fd) {
     if (poll(&pfd, 1, 0) < 0)
         return true;
 
-    return pfd.revents & (POLLHUP | POLLERR);
+    return pfd.revents & (POLLHUP | POLLERR | POLLNVAL);
 }
 
 bool CFileDescriptor::isReadable(int fd) {
