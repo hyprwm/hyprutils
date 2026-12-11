@@ -213,6 +213,13 @@ bool Hyprutils::OS::CProcess::runAsync() {
         sigprocmask(SIG_SETMASK, &set, nullptr);
 
         grandchild = fork();
+        if (grandchild < 0) {
+            // parent will read nothing and fail
+            close(socket[0]);
+            close(socket[1]);
+            _exit(1);
+        }
+
         if (grandchild == 0) {
             // run in grandchild
             close(socket[0]);
