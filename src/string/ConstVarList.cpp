@@ -31,7 +31,7 @@ CConstVarList::CConstVarList(const std::string& in, const size_t lastArgNo, cons
 }
 
 std::string CConstVarList::join(const std::string& joiner, size_t from, size_t to) const {
-    size_t      last = to == 0 ? size() : to;
+    size_t      last = to == 0 ? size() : std::min(to, size());
 
     std::string rolling;
     for (size_t i = from; i < last; ++i) {

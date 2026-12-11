@@ -22,4 +22,9 @@ TEST(String, constvarlist) {
     EXPECT_EQ(listConst4.size(), 2);
     EXPECT_EQ(listConst4[0], "a");
     EXPECT_EQ(listConst4[1], "b,c");
+
+    CConstVarList listConst5("a,b", 0, ',');
+    EXPECT_EQ(listConst5.join(" "), "a b");
+    EXPECT_EQ(listConst5.join(" ", 0, 1), "a");
+    EXPECT_EQ(listConst5.join(" ", 0, 1000), "a b");
 }

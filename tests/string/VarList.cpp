@@ -13,4 +13,9 @@ TEST(String, varlist) {
     EXPECT_EQ(list2.size(), 2);
     EXPECT_EQ(list2[0], "a");
     EXPECT_EQ(list2[1], "b,c");
+
+    CVarList list3("a,b", 0, ',');
+    EXPECT_EQ(list3.join(" "), "a b");
+    EXPECT_EQ(list3.join(" ", 0, 1), "a");
+    EXPECT_EQ(list3.join(" ", 0, 1000), "a b");
 }
