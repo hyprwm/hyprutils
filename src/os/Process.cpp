@@ -1,5 +1,6 @@
 #include <hyprutils/os/Process.hpp>
 #include <hyprutils/memory/Casts.hpp>
+#include <hyprutils/os/FileDescriptor.hpp>
 using namespace Hyprutils::OS;
 using namespace Hyprutils::Memory;
 
@@ -21,6 +22,11 @@ struct Hyprutils::OS::CProcess::impl {
     pid_t                                            grandchildPid = 0;
     int                                              stdoutFD = -1, stderrFD = -1, exitCode = 0, stdinFD = -1;
 };
+
+static void killAndReap(pid_t pid) {
+    kill(pid, SIGKILL);
+    waitpid(pid, nullptr, 0);
+}
 
 Hyprutils::OS::CProcess::CProcess(const std::string& binary, const std::vector<std::string>& args) : m_impl(new impl()) {
     m_impl->binary = binary;
@@ -89,6 +95,8 @@ bool Hyprutils::OS::CProcess::runSync() {
         close(outPipe[1]);
         close(errPipe[1]);
 
+        CFileDescriptor outFD{outPipe[0]}, errFD{errPipe[0]};
+
         m_impl->out = "";
         m_impl->err = "";
 
@@ -100,16 +108,20 @@ bool Hyprutils::OS::CProcess::runSync() {
         // wait for read
         ssize_t ret = 0;
 
-        int     fdFlags = fcntl(outPipe[0], F_GETFL, 0);
-        if (fcntl(outPipe[0], F_SETFL, fdFlags | O_NONBLOCK) < 0)
+        int     fdFlags = fcntl(outFD.get(), F_GETFL, 0);
+        if (fcntl(outFD.get(), F_SETFL, fdFlags | O_NONBLOCK) < 0) {
+            killAndReap(pid);
             return false;
-        fdFlags = fcntl(errPipe[0], F_GETFL, 0);
-        if (fcntl(errPipe[0], F_SETFL, fdFlags | O_NONBLOCK) < 0)
+        }
+        fdFlags = fcntl(errFD.get(), F_GETFL, 0);
+        if (fcntl(errFD.get(), F_SETFL, fdFlags | O_NONBLOCK) < 0) {
+            killAndReap(pid);
             return false;
+        }
 
         pollfd pollfds[2] = {
-            {.fd = outPipe[0], .events = POLLIN, .revents = 0},
-            {.fd = errPipe[0], .events = POLLIN, .revents = 0},
+            {.fd = outFD.get(), .events = POLLIN, .revents = 0},
+            {.fd = errFD.get(), .events = POLLIN, .revents = 0},
         };
 
         while (1337) {
@@ -119,6 +131,7 @@ bool Hyprutils::OS::CProcess::runSync() {
                 if (errno == EINTR)
                     continue;
 
+                killAndReap(pid);
                 return false;
             }
 
@@ -135,7 +148,7 @@ bool Hyprutils::OS::CProcess::runSync() {
                 break;
 
             if (pollfds[0].revents & POLLIN) {
-                while ((ret = read(outPipe[0], buf.data(), 1023)) > 0) {
+                while ((ret = read(outFD.get(), buf.data(), 1023)) > 0) {
                     m_impl->out += std::string_view{buf.data(), sc<size_t>(ret)};
                 }
 
@@ -143,7 +156,7 @@ bool Hyprutils::OS::CProcess::runSync() {
             }
 
             if (pollfds[1].revents & POLLIN) {
-                while ((ret = read(errPipe[0], buf.data(), 1023)) > 0) {
+                while ((ret = read(errFD.get(), buf.data(), 1023)) > 0) {
                     m_impl->err += std::string_view{buf.data(), sc<size_t>(ret)};
                 }
 
@@ -152,20 +165,20 @@ bool Hyprutils::OS::CProcess::runSync() {
         }
 
         // Final reads. Nonblock, so its ok.
-        while ((ret = read(outPipe[0], buf.data(), 1023)) > 0) {
+        while ((ret = read(outFD.get(), buf.data(), 1023)) > 0) {
             m_impl->out += std::string_view{buf.data(), sc<size_t>(ret)};
         }
 
         buf.fill(0);
 
-        while ((ret = read(errPipe[0], buf.data(), 1023)) > 0) {
+        while ((ret = read(errFD.get(), buf.data(), 1023)) > 0) {
             m_impl->err += std::string_view{buf.data(), sc<size_t>(ret)};
         }
 
         buf.fill(0);
 
-        close(outPipe[0]);
-        close(errPipe[0]);
+        outFD.reset();
+        errFD.reset();
 
         // reap child
         int status = 0;
@@ -232,7 +245,6 @@ bool Hyprutils::OS::CProcess::runAsync() {
             }
 
             execvp(m_impl->binary.c_str(), argsC.data());
-
 
             for (auto ptr : argsC) {
                 if (ptr)
