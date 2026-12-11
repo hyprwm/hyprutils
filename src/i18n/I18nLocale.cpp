@@ -7,12 +7,11 @@ std::string Hyprutils::I18n::extractLocale(std::string locale) {
     // en_US.UTF-8
     // LC_CTYPE=en_US
     // POSIX
+    // C
     // *
     //
     // We only return e.g. en_US or pl_PL, or pl
 
-    if (locale == "POSIX")
-        return "en_US";
     if (locale == "*")
         return "en_US";
 
@@ -27,6 +26,9 @@ std::string Hyprutils::I18n::extractLocale(std::string locale) {
 
     if (size_t pos = locale.find('.'); pos != std::string::npos)
         locale = locale.substr(0, pos);
+
+    if (locale == "POSIX" || locale == "C")
+        return "en_US";
 
     return locale;
 }
