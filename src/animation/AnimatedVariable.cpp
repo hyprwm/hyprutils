@@ -183,7 +183,13 @@ void CBaseAnimatedVariable::onAnimationEnd() {
         CallbackFun cb = nullptr;
         m_fEndCallback.swap(cb);
 
-        cb(m_pSelf);
+        const auto SELF = m_pSelf;
+        cb(SELF);
+
+        // the callback may have destroyed us
+        if (SELF.expired())
+            return;
+
         if (!m_bRemoveEndAfterRan && /* callback did not set a new one by itself */ !m_fEndCallback)
             m_fEndCallback = cb; // restore
     }

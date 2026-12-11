@@ -395,6 +395,25 @@ TEST(Animation, animation) {
     EXPECT_EQ(pAnimationManager.get(), nullptr);
 }
 
+TEST(Animation, endCallbackCanDestroyVariable) {
+    CMyAnimationManager manager;
+    PANIMVAR<int>       av = makeUnique<CGenericAnimatedVariable<int, EmtpyContext>>();
+    av->create2(eAVTypes::INT, sc<CAnimationManager*>(&manager), av, 0);
+
+    bool ran = false;
+
+    // not animating, so the callback runs right away
+    av->setCallbackOnEnd(
+        [&](auto) {
+            av.reset();
+            ran = true;
+        },
+        false);
+
+    EXPECT_TRUE(ran);
+    EXPECT_FALSE(av);
+}
+
 TEST(Animation, springAdvanceUsesElapsedTime) {
     const SSpringCurve SPRING = {
         .stiffness       = 100.f,
