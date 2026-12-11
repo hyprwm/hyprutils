@@ -8,6 +8,7 @@
 #include <hyprutils/memory/UniquePtr.hpp>
 #include <hyprutils/animation/Spring.hpp>
 
+#include <array>
 #include <chrono>
 
 #define SP CSharedPointer
@@ -462,4 +463,46 @@ TEST(Animation, springDoesNotAdvanceFasterThanElapsedTime) {
 
     EXPECT_NEAR(repeatedValue, singleValue, 0.0001F);
     EXPECT_LT(repeatedValue, 0.5F);
+}
+
+TEST(Animation, springOverdampedDoesNotOvershoot) {
+    const SSpringCurve SPRING = {
+        .stiffness       = 100.f,
+        .damping         = 50.f,
+        .mass            = 1.f,
+        .valueEpsilon    = 0.001f,
+        .velocityEpsilon = 0.001f,
+    };
+
+    float value    = 0.F;
+    float velocity = 0.F;
+    float previous = value;
+
+    for (size_t i = 0; i < 5000; ++i) {
+        advanceSpring(value, velocity, SPRING, std::chrono::milliseconds(1));
+
+        ASSERT_GE(value, previous - 1e-6F);
+        ASSERT_LE(value, 1.F + 1e-6F);
+        previous = value;
+    }
+
+    EXPECT_NEAR(value, 1.F, 0.001F);
+}
+
+TEST(Animation, springConvergesInAllDampingRegimes) {
+    const std::array<SSpringCurve, 3> SPRINGS = {
+        SSpringCurve{.stiffness = 38.f, .damping = 8.f, .mass = 2.4f},  // underdamped
+        SSpringCurve{.stiffness = 100.f, .damping = 20.f, .mass = 1.f}, // critically damped
+        SSpringCurve{.stiffness = 100.f, .damping = 50.f, .mass = 1.f}, // overdamped
+    };
+
+    for (const auto& spring : SPRINGS) {
+        float value    = 0.F;
+        float velocity = 0.F;
+
+        advanceSpring(value, velocity, spring, std::chrono::seconds(10));
+
+        EXPECT_NEAR(value, 1.F, 0.001F);
+        EXPECT_NEAR(velocity, 0.F, 0.001F);
+    }
 }
