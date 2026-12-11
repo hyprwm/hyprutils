@@ -32,6 +32,17 @@ void CVarList2::construct(std::string_view in, const size_t lastArgNo, const cha
         if (!isDelimiter(c))
             continue;
 
+        if (lastArgNo != 0 && m_args.size() + 1 >= lastArgNo) {
+            // empty args don't count towards the limit
+            if (removeEmpty && trim(m_inString.substr(argBegin, i - argBegin)).empty()) {
+                argBegin = i + 1;
+                continue;
+            }
+
+            // stop splitting, the rest is appended verbatim below
+            break;
+        }
+
         if (allowEscape) {
             // we allow escape, so this might be escaped. Check first
             if (i - argBegin != 0) {
