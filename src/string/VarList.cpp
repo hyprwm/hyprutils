@@ -30,7 +30,7 @@ Hyprutils::String::CVarList::CVarList(const std::string& in, const size_t lastAr
 }
 
 std::string Hyprutils::String::CVarList::join(const std::string& joiner, size_t from, size_t to) const {
-    size_t      last = to == 0 ? size() : to;
+    size_t      last = to == 0 ? size() : std::min(to, size());
 
     std::string rolling;
     for (size_t i = from; i < last; ++i) {
