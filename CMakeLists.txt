@@ -71,6 +71,10 @@ set_target_properties(hyprutils PROPERTIES VERSION ${hyprutils_VERSION}
                                            SOVERSION 13)
 target_link_libraries(hyprutils PkgConfig::deps ${EVENT_LOOP_LIBRARIES})
 
+# Bind our own calls to our own functions. Otherwise a host exporting a symbol
+# with the same name would interpose it.
+target_link_options(hyprutils PRIVATE -Wl,-Bsymbolic-functions)
+
 if(BUILD_TESTING)
   # GTest
   find_package(GTest CONFIG REQUIRED)
@@ -80,7 +84,7 @@ if(BUILD_TESTING)
 
   target_compile_options(hyprutils_tests PRIVATE --coverage -fsanitize=address)
   target_link_options(hyprutils_tests PRIVATE --coverage)
-  
+
   target_include_directories(
     hyprutils_tests
     PUBLIC "./include"
