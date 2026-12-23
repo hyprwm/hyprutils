@@ -3,22 +3,16 @@
 #include <hyprutils/memory/Casts.hpp>
 #include <hyprutils/math/Misc.hpp>
 
+#include <concepts>
 #include <format>
 #include <string>
 
 namespace Hyprutils::Math {
     class Vector2D {
       public:
-        constexpr Vector2D(double xx, double yy) : x(xx), y(yy) {
-            ;
-        }
-        constexpr Vector2D(int xx, int yy) : x(Hyprutils::Memory::sc<double>(xx)), y(Hyprutils::Memory::sc<double>(yy)) {
-            ;
-        }
-        constexpr Vector2D(int xx, double yy) : x(Hyprutils::Memory::sc<double>(xx)), y(Hyprutils::Memory::sc<double>(yy)) {
-            ;
-        }
-        constexpr Vector2D(double xx, int yy) : x(Hyprutils::Memory::sc<double>(xx)), y(Hyprutils::Memory::sc<double>(yy)) {
+        template <typename X, typename Y>
+            requires std::convertible_to<X, double> && std::convertible_to<Y, double>
+        constexpr Vector2D(X xx, Y yy) : x(Hyprutils::Memory::sc<double>(xx)), y(Hyprutils::Memory::sc<double>(yy)) {
             ;
         }
         constexpr Vector2D() = default;
