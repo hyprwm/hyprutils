@@ -27,3 +27,17 @@ TEST(Math, vector2dNormalize) {
     EXPECT_EQ(zero.normalize(), 0);
     EXPECT_EQ(zero, Vector2D(0, 0));
 }
+
+TEST(Math, vector2dUnambig) {
+    Vector2D vec(-4.0, 2);
+    Vector2D vecOther(-4, 2);
+    EXPECT_EQ(vec, vecOther);
+
+    Vector2D vec2(2, -4.0);
+    Vector2D vec2Other(2, -4);
+    EXPECT_EQ(vec2, vec2Other);
+
+    double x = 2.0;
+    Vector2D vec3{x, 20};
+    EXPECT_EQ(vec3, Vector2D(2, 20));
+}
