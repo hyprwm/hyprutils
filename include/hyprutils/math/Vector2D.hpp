@@ -15,6 +15,12 @@ namespace Hyprutils::Math {
         constexpr Vector2D(int xx, int yy) : x(Hyprutils::Memory::sc<double>(xx)), y(Hyprutils::Memory::sc<double>(yy)) {
             ;
         }
+        constexpr Vector2D(int xx, double yy) : x(Hyprutils::Memory::sc<double>(xx)), y(Hyprutils::Memory::sc<double>(yy)) {
+            ;
+        }
+        constexpr Vector2D(double xx, int yy) : x(Hyprutils::Memory::sc<double>(xx)), y(Hyprutils::Memory::sc<double>(yy)) {
+            ;
+        }
         constexpr Vector2D() = default;
         ~Vector2D()          = default;
 
