@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 using namespace Hyprutils::Math;
+using namespace Hyprutils::Memory;
 
 TEST(Math, vector2d) {
     Vector2D original(30, 40);
@@ -37,7 +38,28 @@ TEST(Math, vector2dUnambig) {
     Vector2D vec2Other(2, -4);
     EXPECT_EQ(vec2, vec2Other);
 
-    double x = 2.0;
+    double   x = 2.0;
     Vector2D vec3{x, 20};
     EXPECT_EQ(vec3, Vector2D(2, 20));
+
+    size_t   size = 4;
+    Vector2D vec4(size, 1);
+    EXPECT_EQ(vec4, Vector2D(4, 1));
+
+    Vector2D vec5(1.5F, sc<uint32_t>(3));
+    EXPECT_EQ(vec5, Vector2D(1.5, 3));
+
+    Vector2D vec6(sc<int64_t>(-7), sc<uint8_t>(255));
+    EXPECT_EQ(vec6, Vector2D(-7, 255));
+
+    struct SConvertible {
+        operator double() const {
+            return 6.0;
+        }
+    };
+
+    Vector2D vec7(SConvertible{}, 2);
+    EXPECT_EQ(vec7, Vector2D(6, 2));
+
+    static_assert(!std::is_constructible_v<Vector2D, std::string, int>);
 }
